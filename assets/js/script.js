@@ -43,6 +43,7 @@
   // Each message keeps a static Italian fallback, including when scripts or storage fail.
   const messages = [...document.querySelectorAll("[data-en]")].map(el => ({ el, it: el.innerHTML, en: el.dataset.en }));
   const labels = [...document.querySelectorAll("[data-en-aria]")].map(el => ({ el, it: el.getAttribute("aria-label"), en: el.dataset.enAria }));
+  const imageLabels = [...document.querySelectorAll("[data-en-alt]")].map(el => ({el, it:el.alt, en:el.dataset.enAlt}));
   const meta = document.querySelector('meta[name="description"]');
   const descriptions = {
     it: "Federico Del Pup — laureato in Informatica a Udine, studente di Computer Science a Padova. Progetti personali e sviluppo web.",
@@ -50,6 +51,7 @@
   };
   const setLanguage = lang => {
     root.lang = lang;
+    imageLabels.forEach(({el,it,en}) => { el.alt = lang === "en" ? en : it; });
     messages.forEach(({el,it,en}) => { el.innerHTML = lang === "en" ? en : it; });
     labels.forEach(({el,it,en}) => el.setAttribute("aria-label", lang === "en" ? en : it));
     document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));

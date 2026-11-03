@@ -42,3 +42,7 @@ Thesis repository: https://github.com/FedeDP7/clinical-coding-platform. Bibliogr
 ## License
 
 MIT — see LICENSE.
+
+## Project previews
+
+Real FERMO and thesis screenshots are stored under assets/img with responsive rendering and full-size links. Sources and third-party content attribution: [assets/img/SOURCES.md](assets/img/SOURCES.md). Screenshots keep their original interface language; captions and alternative text are available in IT/EN.
