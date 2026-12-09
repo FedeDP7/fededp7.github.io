@@ -1,15 +1,9 @@
-# Design — Federico Del Pup
+# Design del portfolio
 
-Evoluzione dell'identità esistente autorizzata dall'utente: semplice, personale, IT/EN, con interazioni discrete. Tema scuro/chiaro e accento indaco conservati.
+La home apre con il nome in Newsreader e Sculptural Fold, un nastro di curve lungo un nodo torico a tre lobi. La posa verticale ha una proiezione propria e meno linee. Il fondo caldo, l'inchiostro bruno e l'arancio ossido restano la base dei due temi. Inter è riservato ai testi e ai controlli.
 
-- Colori semantici in :root e [data-theme=light]. Indaco per link e dettagli; pulsante pieno con testo bianco, senza glow.
-- Inter come famiglia esistente; titoli a peso 500/600 e tracking -0.035em. Corpo a 1.65.
-- Contenitore massimo 1120px, margini 40/24/20px. Sezioni da 92px su desktop e 64px su mobile.
-- Progetti in righe con titoli e descrizioni, senza immagini o risultati inventati. Percorso con una linea temporale senza date accademiche non fornite.
-- Un solo momento animato all'arrivo: linea indaco che si disegna in 700ms tramite scaleX, sempre non essenziale. Sezione attiva con aria-current e sottolineatura indaco; menu mobile 180ms e frecce 180ms anche al focus; niente motion magnetica né contenuto nascosto.
-- prefers-reduced-motion rimuove animazioni e transizioni; focus visibili e controlli almeno 44px in altezza.
-- Lingua via messaggi completi data-en con fallback italiano statico. Stesse azioni e struttura in entrambe le lingue; aggiornare anche etichette ARIA e lang.
+Il percorso da Udine a Padova precede i lavori universitari. La tesi resta nel Percorso e FERMO ha la sua sezione. Le due schermate autentiche sono ingrandibili e caricate quando servono. Strumenti e contatti chiudono la pagina. La 404 condivide i colori e la tipografia.
 
-## Refinement — 3 November 2026
+La figura rimane nella Hero. L'accento arancio dà continuità alle altre sezioni. A riposo si usa l'SVG. Durante il gesto, Canvas ridisegna le stesse curve e deforma la zona vicina al puntatore. Il rendering si ferma dopo il ritorno. Il comando `node scripts/generate-sculptural-fold.mjs` rigenera le due pose nel documento. Con movimento ridotto il disegno è statico e l'indicatore di lettura nella navigazione è nascosto.
 
-The existing introduction is the visual entry point (responsive 1.45–2.1rem, full foreground), with a compact hero and earlier projects. No slogan or navbar wordmark restored. Project objectives and team activity are separated with definition lists; no invented individual responsibilities. FERMO and thesis use real, full-frame, lazy-loaded images with dimensions, bilingual alt/captions and full-size links. The formal thesis title stays in native details/summary. Email remains prominent; social contacts use aligned rows. Existing motion and indigo palette retained. Screenshot attribution: assets/img/SOURCES.md.
+La pagina rimane statica, in italiano e inglese. JavaScript gestisce lingua, tema e menu. Le sezioni e i collegamenti sono nel documento HTML.

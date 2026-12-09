@@ -5,7 +5,19 @@
   const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
   const save = (key, value) => { try { localStorage.setItem(key, value); } catch { /* Optional persistence. */ } };
   const getSystemTheme = () => window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-  const applyTheme = theme => { root.dataset.theme = theme; };
+  const themeToggle = document.getElementById("themeToggle");
+  const themeLabel = () => {
+    const light = root.dataset.theme === "light";
+    themeToggle?.setAttribute("aria-label", root.lang === "en"
+      ? (light ? "Switch to dark theme" : "Switch to light theme")
+      : (light ? "Passa al tema scuro" : "Passa al tema chiaro"));
+  };
+  const chromeColor = document.querySelector('meta[name="theme-color"]');
+  const applyTheme = theme => {
+    root.dataset.theme = theme;
+    if (chromeColor) chromeColor.content = theme === "light" ? "#f4efe5" : "#201b18";
+    themeLabel();
+  };
   applyTheme(read("fp.theme") || getSystemTheme());
   document.getElementById("themeToggle")?.addEventListener("click", () => {
     const next = root.dataset.theme === "light" ? "dark" : "light";
@@ -13,13 +25,21 @@
   });
   const menu = document.getElementById("navMenu");
   const toggle = document.getElementById("navToggle");
+  const mobileMenu = matchMedia("(max-width: 700px)");
   const menuLabel = () => toggle?.setAttribute("aria-label", root.lang === "en"
     ? (menu?.classList.contains("is-open") ? "Close menu" : "Open menu")
     : (menu?.classList.contains("is-open") ? "Chiudi menu" : "Apri menu"));
-  const closeMenu = () => { menu?.classList.remove("is-open"); toggle?.setAttribute("aria-expanded", "false"); menuLabel(); };
-  toggle?.addEventListener("click", () => {
-    const open = menu?.classList.toggle("is-open"); toggle.setAttribute("aria-expanded", String(open)); menuLabel();
-  });
+  const setMenu = open => {
+    if (!menu || !toggle) return;
+    menu.classList.toggle("is-open", open);
+    menu.inert = mobileMenu.matches && !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    menuLabel();
+  };
+  const closeMenu = () => setMenu(false);
+  toggle?.addEventListener("click", () => setMenu(!menu?.classList.contains("is-open")));
+  mobileMenu.addEventListener("change", closeMenu);
+  closeMenu();
   menu?.querySelectorAll("a").forEach(a => a.addEventListener("click", closeMenu));
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && menu?.classList.contains("is-open")) { closeMenu(); toggle?.focus(); }
@@ -27,18 +47,36 @@
   // The current section is both visible and announced without moving focus.
   const sectionLinks = [...(menu?.querySelectorAll('a[href^="#"]') || [])];
   const sectionTargets = sectionLinks.map(link => ({link, section:document.querySelector(link.getAttribute("href"))})).filter(item => item.section);
-  let sectionFrame = false;
+  let sectionFrame = 0;
+  let activeSection = null;
+  let sectionLine = 0;
   const updateSection = () => {
-    sectionFrame = false;
+    const position = window.scrollY + sectionLine;
     let current = null;
-    sectionTargets.forEach(item => { if (item.section.getBoundingClientRect().top <= window.innerHeight * .35) current = item.link; });
-    sectionLinks.forEach(link => { if (link === current) link.setAttribute("aria-current", "location"); else link.removeAttribute("aria-current"); });
+    for (const item of sectionTargets) if (item.top <= position) current = item.link;
+    if (current === activeSection) return;
+    activeSection?.removeAttribute("aria-current");
+    current?.setAttribute("aria-current", "location");
+    activeSection = current;
   };
-  const scheduleSection = () => { if (!sectionFrame) { sectionFrame = true; requestAnimationFrame(updateSection); } };
-  if (sectionTargets.length) {
-    window.addEventListener("scroll", scheduleSection, { passive:true });
-    window.addEventListener("resize", scheduleSection);
+  const measureSections = () => {
+    sectionFrame = 0;
+    const scrollY = window.scrollY;
+    sectionLine = window.innerHeight * .35;
+    for (const item of sectionTargets) item.top = scrollY + item.section.getBoundingClientRect().top;
     updateSection();
+  };
+  const scheduleSection = () => {
+    if (!sectionFrame) sectionFrame = requestAnimationFrame(measureSections);
+  };
+  if (sectionTargets.length) {
+    window.addEventListener("scroll", updateSection, { passive:true });
+    window.addEventListener("resize", scheduleSection);
+    if ("ResizeObserver" in window) {
+      const layout = new ResizeObserver(scheduleSection);
+      for (const section of document.querySelectorAll("main, main > section")) layout.observe(section);
+    }
+    measureSections();
   }
   // Each message keeps a static Italian fallback, including when scripts or storage fail.
   const messages = [...document.querySelectorAll("[data-en]")].map(el => ({ el, it: el.innerHTML, en: el.dataset.en }));
@@ -57,6 +95,7 @@
     document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
     if (meta && document.getElementById("home")) meta.content = descriptions[lang];
     menuLabel();
+    themeLabel();
     if (sectionTargets.length) scheduleSection();
   };
   const requested = new URLSearchParams(location.search).get("lang");

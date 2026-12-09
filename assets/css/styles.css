@@ -198,6 +198,13 @@ p {
 .icon-btn:hover {
   background:var(--surface)
 }
+#themeToggle { position:relative; transition:background-color .15s ease,border-color .15s ease }
+#themeToggle:is(:hover,:focus-visible) { border-color:var(--accent) }
+#themeToggle svg { position:absolute; transition:opacity .18s ease,transform .22s var(--ease) }
+#themeToggle .theme__moon { opacity:0; transform:rotate(-35deg) scale(.7) }
+#themeToggle .theme__sun { opacity:1; transform:none }
+[data-theme=light] #themeToggle .theme__moon { opacity:1; transform:none }
+[data-theme=light] #themeToggle .theme__sun { opacity:0; transform:rotate(35deg) scale(.7) }
 .nav__toggle {
   display:none
 }
@@ -258,6 +265,10 @@ html:not(.js) .languages,html:not(.js) #themeToggle {
 .text-link:hover {
   text-decoration:underline
 }
+.text-link:focus-visible { text-decoration:underline }
+.btn,.contact__row,.contact__email { transition:background-color .15s ease,border-color .15s ease }
+.btn:active { background:var(--text); color:var(--bg) }
+.contact__row:is(:hover,:focus-visible),.contact__email:is(:hover,:focus-visible) { border-color:var(--accent) }
 .text-link svg,.btn svg {
   transition:transform .18s var(--ease)
 }
@@ -331,6 +342,13 @@ html:not(.js) .languages,html:not(.js) #themeToggle {
 .project:last-child {
   border-bottom:1px solid var(--border)
 }
+#projects .projects .project { padding-block:24px }
+#skills.tools { display:block; padding-block:clamp(36px,5vw,64px) }
+#skills.tools h2 { font-size:clamp(1.55rem,3vw,2.25rem); margin-bottom:20px }
+#skills.tools dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px 24px }
+@media(max-width:700px) {
+  #skills.tools dl { grid-template-columns:1fr }
+}
 .project__category {
   font-size:.8rem;
   color:var(--muted);
@@ -350,6 +368,10 @@ html:not(.js) .languages,html:not(.js) #themeToggle {
 .project__preview img { display:block; width:100%; height:auto; border:1px solid var(--border); border-radius:8px; background:#fff }
 .project__preview figcaption { margin-top:12px; font-size:.8rem; line-height:1.65; color:var(--muted) }
 .project__preview figcaption a { display:inline; text-underline-offset:3px }
+.project__preview > a { border-radius:8px; cursor:zoom-in }
+.project__preview > a img { transition:border-color .18s ease }
+.project__preview > a:is(:hover,:focus-visible) img { border-color:var(--accent) }
+.project__preview > a:active img { border-color:var(--text) }
 .project__stack {
   font-size:.8rem;
   color:var(--muted);
